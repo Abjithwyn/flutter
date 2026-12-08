@@ -6,7 +6,6 @@ changelog:
     labels:
       - passed first triage
       - passed secondary triage
-      - team-release
       - "team: flakes"
       - revert
   categories:
@@ -17,12 +16,13 @@ changelog:
         - "f: scrolling"
         - "f: routes"
         - "f: selection"
+        - "f: gestures"
       exclude:
         labels:
-          - "f: material"
+          - "p: material_ui"
     - title: Material
       labels:
-        - "f: material"
+        - "p: material_ui"
     # Mobile
     - title: iOS
       labels:
@@ -32,7 +32,7 @@ changelog:
       labels:
         - platform-android
     # Desktop
-    - title: MacOS
+    - title: macOS
       labels:
         - platform-mac
     - title: Windows
@@ -54,8 +54,11 @@ changelog:
       labels:
         - tool
     - title: DevTools
+      labels:
         - "d: devtools"
         - "d: intellij"
+        - "d: tools_metadata"
+        - "f: inspector"
     - title: Documentation
       labels:
         - "d: examples"

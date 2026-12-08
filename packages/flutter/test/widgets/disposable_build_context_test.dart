@@ -6,10 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 
-
 void main() {
-  testWidgetsWithLeakTracking('DisposableBuildContext asserts on disposed state', (WidgetTester tester) async {
-    final GlobalKey<TestWidgetState> key = GlobalKey<TestWidgetState>();
+  testWidgets('DisposableBuildContext asserts on disposed state', (WidgetTester tester) async {
+    final key = GlobalKey<TestWidgetState>();
     await tester.pumpWidget(TestWidget(key));
 
     final TestWidgetState state = key.currentState!;
@@ -31,8 +30,8 @@ void main() {
     expect(() => DisposableBuildContext(state), throwsAssertionError);
   });
 
-  testWidgetsWithLeakTracking('DisposableBuildContext dispatches memory events', (WidgetTester tester) async {
-    final GlobalKey<TestWidgetState> key = GlobalKey<TestWidgetState>();
+  testWidgets('DisposableBuildContext dispatches memory events', (WidgetTester tester) async {
+    final key = GlobalKey<TestWidgetState>();
     await tester.pumpWidget(TestWidget(key));
 
     final TestWidgetState state = key.currentState!;

@@ -15,8 +15,14 @@ import 'channel.dart';
 ///
 /// See also:
 ///
-///  * `_callback_web.dart`, which has the dart:html implementation
+///  * `_callback_web.dart`, which has the web implementation
 CallbackManager get callbackManager => _singletonCallbackManager;
+
+/// The dart:io implementation of `viewportOrigin`.
+///
+/// Views are not embedded in a browser viewport off the web, so this always
+/// returns [Offset.zero].
+Offset viewportOrigin(FlutterView view) => Offset.zero;
 
 /// IOCallbackManager singleton.
 final _IOCallbackManager _singletonCallbackManager = _IOCallbackManager();
@@ -27,7 +33,9 @@ final _IOCallbackManager _singletonCallbackManager = _IOCallbackManager();
 class _IOCallbackManager implements CallbackManager {
   @override
   Future<Map<String, dynamic>> callback(
-      Map<String, String> params, IntegrationTestResults testRunner) async {
+    Map<String, String> params,
+    IntegrationTestResults testRunner,
+  ) async {
     final String command = params['command']!;
     Map<String, String> response;
     switch (command) {
@@ -46,10 +54,7 @@ class _IOCallbackManager implements CallbackManager {
       default:
         throw UnimplementedError('$command is not implemented');
     }
-    return <String, dynamic>{
-      'isError': false,
-      'response': response,
-    };
+    return <String, dynamic>{'isError': false, 'response': response};
   }
 
   @override
@@ -69,22 +74,21 @@ class _IOCallbackManager implements CallbackManager {
       return;
     }
     assert(!_isSurfaceRendered, 'Surface already converted to an image');
-    await integrationTestChannel.invokeMethod<void>(
-      'convertFlutterSurfaceToImage',
-    );
+    await integrationTestChannel.invokeMethod<void>('convertFlutterSurfaceToImage');
     _isSurfaceRendered = true;
 
     addTearDown(() async {
       assert(_isSurfaceRendered, 'Surface is not an image');
-      await integrationTestChannel.invokeMethod<void>(
-        'revertFlutterImage',
-      );
+      await integrationTestChannel.invokeMethod<void>('revertFlutterImage');
       _isSurfaceRendered = false;
     });
   }
 
   @override
-  Future<Map<String, dynamic>> takeScreenshot(String screenshot, [Map<String, Object?>? args]) async {
+  Future<Map<String, dynamic>> takeScreenshot(
+    String screenshot, [
+    Map<String, Object?>? args,
+  ]) async {
     assert(args == null, '[args] handling has not been implemented for this platform');
     if (Platform.isAndroid && !_isSurfaceRendered) {
       throw StateError('Call convertFlutterSurfaceToImage() before taking a screenshot');
@@ -97,10 +101,12 @@ class _IOCallbackManager implements CallbackManager {
     if (rawBytes == null) {
       throw StateError('Expected a list of bytes, but instead captureScreenshot returned null');
     }
-    return <String, dynamic>{
-      'screenshotName': screenshot,
-      'bytes': rawBytes,
-    };
+    return <String, dynamic>{'screenshotName': screenshot, 'bytes': rawBytes};
+  }
+
+  @override
+  Future<void> pointerActions(List<WebDriverPointerAction> actions) async {
+    throw UnsupportedError('webDriverPointerActions is only supported on the web');
   }
 
   Future<dynamic> _onMethodChannelCall(MethodCall call) async {
